@@ -270,24 +270,21 @@
     if (submitBtn) submitBtn.disabled = true;
 
     try {
-      const data = {
-        access_key: FORM_ACCESS_KEY,
-        name: form.elements.name.value.trim(),
-        email: form.elements.email.value.trim(),
-        message: form.elements.message.value.trim(),
-        subject: "Portfolio — message de " + form.elements.name.value.trim()
-      };
+      const fd = new FormData();
+      fd.append("access_key", FORM_ACCESS_KEY);
+      fd.append("name", form.elements.name.value.trim());
+      fd.append("email", form.elements.email.value.trim());
+      fd.append("message", form.elements.message.value.trim());
+      fd.append("subject", "Portfolio — message de " + form.elements.name.value.trim());
       const res = await fetch(FORM_ENDPOINT, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
-        },
-        body: JSON.stringify(data)
+        headers: { Accept: "application/json" },
+        body: fd
       });
       let out = {};
       try { out = await res.json(); } catch (e) {}
-      const okFlag = out.success === true || out.success === "true";
+      const okFlag = out.success === true || out.success === "true" ||
+        (out.success === undefined && res.ok);
       if (!res.ok || !okFlag) {
         const apiMsg = String(out.message || out.error || "");
         throw new Error(apiMsg || ("HTTP " + res.status));
@@ -296,7 +293,9 @@
       status.className = "form-status ok";
       form.reset();
     } catch (err) {
-      status.textContent = (err && err.message) ? err.message : t("contact.form.fail");
+      status.textContent = (err && err.message && err.message !== "Failed to fetch")
+        ? err.message
+        : t("contact.form.fail");
       status.className = "form-status ko";
     } finally {
       if (submitBtn) submitBtn.disabled = false;
