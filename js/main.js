@@ -241,7 +241,8 @@
   /* ---------- Formulaire de contact (FormSubmit → email) ---------- */
   const form = $("#contactForm");
   const status = $("#formStatus");
-  const FORM_ENDPOINT = "https://formsubmit.co/ajax/8cbe95c7a23a65708e25ed8bef5d474f";
+  const FORM_ENDPOINT = "https://api.web3forms.com/submit";
+  const FORM_ACCESS_KEY = "5f83ce62-51e5-48b7-bfbf-f8e5481c2b3d";
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -270,12 +271,11 @@
 
     try {
       const data = {
+        access_key: FORM_ACCESS_KEY,
         name: form.elements.name.value.trim(),
         email: form.elements.email.value.trim(),
         message: form.elements.message.value.trim(),
-        _subject: "Portfolio — message de " + form.elements.name.value.trim(),
-        _template: "table",
-        _captcha: "false"
+        subject: "Portfolio — message de " + form.elements.name.value.trim()
       };
       const res = await fetch(FORM_ENDPOINT, {
         method: "POST",
@@ -289,10 +289,7 @@
       try { out = await res.json(); } catch (e) {}
       const okFlag = out.success === true || out.success === "true";
       if (!res.ok || !okFlag) {
-        const apiMsg = String(out.message || "");
-        if (/activ/i.test(apiMsg)) {
-          throw new Error(t("contact.form.needActivation"));
-        }
+        const apiMsg = String(out.message || out.error || "");
         throw new Error(apiMsg || ("HTTP " + res.status));
       }
       status.textContent = t("contact.form.ok");
