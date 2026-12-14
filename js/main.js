@@ -287,15 +287,19 @@
       });
       let out = {};
       try { out = await res.json(); } catch (e) {}
-      const okFlag = out.success === true || out.success === "true" || out.success === undefined;
+      const okFlag = out.success === true || out.success === "true";
       if (!res.ok || !okFlag) {
-        throw new Error(out.message || ("HTTP " + res.status));
+        const apiMsg = String(out.message || "");
+        if (/activ/i.test(apiMsg)) {
+          throw new Error(t("contact.form.needActivation"));
+        }
+        throw new Error(apiMsg || ("HTTP " + res.status));
       }
       status.textContent = t("contact.form.ok");
       status.className = "form-status ok";
       form.reset();
     } catch (err) {
-      status.textContent = t("contact.form.fail");
+      status.textContent = (err && err.message) ? err.message : t("contact.form.fail");
       status.className = "form-status ko";
     } finally {
       if (submitBtn) submitBtn.disabled = false;
