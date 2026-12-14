@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261214h">
+  <link rel="stylesheet" href="css/style.css?v=20261214i">
   <script>
     (function () {
       try {
@@ -695,7 +695,10 @@
           </ul>
         </div>
 
-        <form class="contact-form" id="contactForm" novalidate>
+        <form class="contact-form" id="contactForm" method="POST" action="https://api.web3forms.com/submit" target="w3fFrame" novalidate>
+          <input type="hidden" name="access_key" value="5f83ce62-51e5-48b7-bfbf-f8e5481c2b3d">
+          <input type="hidden" name="subject" id="w3fSubject" value="Portfolio — message de contact">
+          <input type="checkbox" name="botcheck" id="botcheck" style="display:none" tabindex="-1" autocomplete="off">
           <div class="field">
             <label for="name" data-i18n="contact.form.name">Nom</label>
             <input type="text" id="name" name="name" data-i18n-ph="contact.form.namePh" placeholder="Votre nom" required>
@@ -711,6 +714,7 @@
           <button type="submit" class="btn btn-primary btn-block" data-i18n="contact.form.send">Envoyer le message</button>
           <p class="form-status" id="formStatus" role="status"></p>
         </form>
+        <iframe name="w3fFrame" id="w3fFrame" title="Envoi" style="position:absolute;width:0;height:0;border:0;visibility:hidden" tabindex="-1" aria-hidden="true"></iframe>
       </div>
     </section>
 
@@ -760,7 +764,7 @@
       <button class="lb-btn lb-nav lb-next" id="lbNext" data-i18n-aria="lb.next" aria-label="Image suivante">›</button>
     </div>
 
-    <script src="js/i18n.js?v=20261214h"></script>
-    <script src="js/main.js?v=20261214h"></script>
+    <script src="js/i18n.js?v=20261214i"></script>
+    <script src="js/main.js?v=20261214i"></script>
 </body>
 </html>
