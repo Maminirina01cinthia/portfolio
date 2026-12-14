@@ -11,14 +11,61 @@
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- Année courante ---------- */
-  $("#year").textContent = new Date().getFullYear();
+  /* ---------- Thème clair / sombre (en premier) ---------- */
+  const root = document.documentElement;
+  const themeBtn = $("#themeToggle");
+  const t = (key) => (window.I18N ? window.I18N.t(key) : key);
+
+  const applyTheme = (mode, persist) => {
+    if (mode === "light") root.setAttribute("data-theme", "light");
+    else root.removeAttribute("data-theme");
+    root.style.colorScheme = mode === "light" ? "light" : "dark";
+    if (persist) {
+      try { localStorage.setItem("portfolio-theme", mode); } catch (e) {}
+    }
+    if (themeBtn) {
+      themeBtn.setAttribute(
+        "aria-label",
+        mode === "light" ? t("theme.toDark") : t("theme.toLight")
+      );
+      themeBtn.setAttribute(
+        "title",
+        mode === "light" ? t("theme.dark") : t("theme.light")
+      );
+      themeBtn.dataset.mode = mode;
+    }
+    document.body.classList.toggle("theme-light", mode === "light");
+  };
+
+  const initial = root.getAttribute("data-theme") === "light" ? "light" : "dark";
+  applyTheme(initial, false);
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      applyTheme(next, true);
+    });
+  }
+
+  /* ---------- Langue FR / EN ---------- */
+  const langBtn = $("#langToggle");
+  if (window.I18N) {
+    window.I18N.applyLang(window.I18N.lang, false);
+    if (langBtn) {
+      langBtn.addEventListener("click", () => {
+        const next = window.I18N.lang === "fr" ? "en" : "fr";
+        window.I18N.applyLang(next, true);
+        applyTheme(root.getAttribute("data-theme") === "light" ? "light" : "dark", false);
+      });
+    }
+  }
 
   /* ---------- Horloge UTC+3 (footer) ---------- */
   const clock = $("#clock");
   const tickClock = () => {
+    if (!clock) return;
     const now = new Date();
-    // UTC+3 (Madagascar)
     const utc = now.getTime() + now.getTimezoneOffset() * 60000;
     const mg = new Date(utc + 3 * 3600000);
     clock.textContent = `${String(mg.getHours()).padStart(2, "0")}:${String(mg.getMinutes()).padStart(2, "0")}`;
@@ -210,13 +257,13 @@
     });
 
     if (!valid) {
-      status.textContent = "Merci de remplir correctement tous les champs.";
+      status.textContent = t("contact.form.err");
       status.className = "form-status ko";
       return;
     }
 
     // Ici : brancher votre service (Formspree, Netlify Forms, EmailJS…)
-    status.textContent = "Message envoyé — merci ! Je vous réponds vite. ✨";
+    status.textContent = t("contact.form.ok");
     status.className = "form-status ok";
     form.reset();
   });
@@ -273,7 +320,7 @@
           src: im.currentSrc || im.src,
           alt: im.alt,
           caption: imgs.length > 1
-            ? `${title} — capture ${idx + 1}/${imgs.length}`
+            ? `${title} — ${t("lb.shot")} ${idx + 1}/${imgs.length}`
             : title || im.alt
         })),
         0
