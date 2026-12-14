@@ -285,7 +285,12 @@
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) throw new Error("HTTP " + res.status);
+      let out = {};
+      try { out = await res.json(); } catch (e) {}
+      const okFlag = out.success === true || out.success === "true" || out.success === undefined;
+      if (!res.ok || !okFlag) {
+        throw new Error(out.message || ("HTTP " + res.status));
+      }
       status.textContent = t("contact.form.ok");
       status.className = "form-status ok";
       form.reset();
