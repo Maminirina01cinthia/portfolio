@@ -238,14 +238,15 @@
     });
   }
 
-  /* ---------- Formulaire de contact (Web3Forms → email) ---------- */
+  /* ---------- Formulaire de contact (SilentForms → email) ---------- */
   const form = $("#contactForm");
   const status = $("#formStatus");
-  const w3fFrame = $("#w3fFrame");
-  const w3fSubject = $("#w3fSubject");
-  let w3fPending = false;
+  const sfSubject = $("#sfSubject");
+  const FORM_ENDPOINT = "https://silentforms.com/api/submit";
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
     const fields = ["name", "email", "message"];
     let valid = true;
 
@@ -258,34 +259,57 @@
     });
 
     if (!valid) {
-      e.preventDefault();
       status.textContent = t("contact.form.err");
       status.className = "form-status ko";
       return;
     }
 
-    if (w3fSubject) {
-      w3fSubject.value = "Portfolio — message de " + form.elements.name.value.trim();
-    }
-    w3fPending = true;
+    const submitBtn = form.querySelector('button[type="submit"]');
     status.textContent = t("contact.form.sending");
     status.className = "form-status";
-    const submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
-    /* submit natif → iframe (pas de CORS) */
-  });
 
-  if (w3fFrame) {
-    w3fFrame.addEventListener("load", () => {
-      if (!w3fPending) return;
-      w3fPending = false;
+    try {
+      const payload = {
+        accessKey: form.elements.accessKey.value.trim(),
+        name: form.elements.name.value.trim(),
+        email: form.elements.email.value.trim(),
+        message: form.elements.message.value.trim(),
+        subject: sfSubject
+          ? sfSubject.value
+          : "Portfolio — message de " + form.elements.name.value.trim()
+      };
+      const res = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+      let out = {};
+      try { out = await res.json(); } catch (e) {}
+      const okFlag = out.success === true || out.ok === true ||
+        out.success === "true" || out.ok === "true";
+      if (!res.ok || !okFlag) {
+        const apiMsg = String(out.message || out.error || "");
+        const errs = Array.isArray(out.errors)
+          ? out.errors.map((x) => x && x.message).filter(Boolean).join(" ")
+          : "";
+        throw new Error(apiMsg || errs || ("HTTP " + res.status));
+      }
       status.textContent = t("contact.form.ok");
       status.className = "form-status ok";
       form.reset();
-      const submitBtn = form.querySelector('button[type="submit"]');
+    } catch (err) {
+      status.textContent = (err && err.message && err.message !== "Failed to fetch")
+        ? err.message
+        : t("contact.form.fail");
+      status.className = "form-status ko";
+    } finally {
       if (submitBtn) submitBtn.disabled = false;
-    });
-  }
+    }
+  });
 
   /* ---------- Visionneuse des captures ---------- */
   const lb = $("#lightbox");
