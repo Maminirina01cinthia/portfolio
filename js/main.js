@@ -241,7 +241,7 @@
   /* ---------- Formulaire de contact (FormSubmit → email) ---------- */
   const form = $("#contactForm");
   const status = $("#formStatus");
-  const FORM_ENDPOINT = "https://formsubmit.co/ajax/maminirinacinthiasevigne@gmail.com";
+  const FORM_ENDPOINT = "https://formsubmit.co/ajax/8cbe95c7a23a65708e25ed8bef5d474f";
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
