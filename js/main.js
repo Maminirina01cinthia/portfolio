@@ -238,11 +238,12 @@
     });
   }
 
-  /* ---------- Formulaire de contact ---------- */
+  /* ---------- Formulaire de contact (FormSubmit → email) ---------- */
   const form = $("#contactForm");
   const status = $("#formStatus");
+  const FORM_ENDPOINT = "https://formsubmit.co/ajax/maminirinacinthiasevigne@gmail.com";
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const fields = ["name", "email", "message"];
@@ -262,10 +263,38 @@
       return;
     }
 
-    // Ici : brancher votre service (Formspree, Netlify Forms, EmailJS…)
-    status.textContent = t("contact.form.ok");
-    status.className = "form-status ok";
-    form.reset();
+    const submitBtn = form.querySelector('button[type="submit"]');
+    status.textContent = t("contact.form.sending");
+    status.className = "form-status";
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      const data = {
+        name: form.elements.name.value.trim(),
+        email: form.elements.email.value.trim(),
+        message: form.elements.message.value.trim(),
+        _subject: "Portfolio — message de " + form.elements.name.value.trim(),
+        _template: "table",
+        _captcha: "false"
+      };
+      const res = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      status.textContent = t("contact.form.ok");
+      status.className = "form-status ok";
+      form.reset();
+    } catch (err) {
+      status.textContent = t("contact.form.fail");
+      status.className = "form-status ko";
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 
   /* ---------- Visionneuse des captures ---------- */

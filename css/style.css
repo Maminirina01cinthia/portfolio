@@ -224,6 +224,11 @@ ul { list-style: none; }
   transition: transform 0.25s, box-shadow 0.25s, background 0.25s, color 0.25s;
 }
 .btn:active { transform: scale(0.97); }
+.btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  pointer-events: none;
+}
 
 .btn-primary {
   background: var(--gradient);
